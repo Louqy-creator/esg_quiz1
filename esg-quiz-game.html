@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESG Quiz Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --leaf: #2d6a4f;
+    --moss: #40916c;
+    --sage: #74c69d;
+    --mist: #b7e4c7;
+    --cream: #f8f5ef;
+    --gold: #e9c46a;
+    --ember: #e76f51;
+    --ink: #0f1f17;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--forest);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(45,106,79,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(116,198,157,0.15) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(233,196,106,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 400px; height: 400px; background: var(--moss); top: -100px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 300px; height: 300px; background: var(--gold); bottom: -80px; right: -80px; animation-delay: -4s; }
+  .orb-3 { width: 200px; height: 200px; background: var(--sage); top: 40%; left: 60%; animation-delay: -8s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, 20px) scale(1.1); }
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+
+  /* ===== LANDING ===== */
+  #screen-landing {
+    text-align: center;
+    gap: 2rem;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    backdrop-filter: blur(10px);
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .hero-title span {
+    display: block;
+    background: linear-gradient(135deg, var(--sage), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    max-width: 420px;
+    line-height: 1.7;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 2rem;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .stat {
+    text-align: center;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    margin-top: 0.2rem;
+  }
+
+  /* ===== NAME ENTRY ===== */
+  #screen-name {
+    gap: 2rem;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    width: 100%;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-sub {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .name-input {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 1.2rem;
+  }
+
+  .name-input::placeholder { color: rgba(255,255,255,0.25); }
+  .name-input:focus {
+    border-color: var(--sage);
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    color: white;
+    box-shadow: 0 4px 20px rgba(64,145,108,0.35);
+    width: 100%;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(64,145,108,0.5);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--cream);
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-1px);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #d4a547);
+    color: var(--ink);
+    box-shadow: 0 4px 20px rgba(233,196,106,0.35);
+    width: 100%;
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(233,196,106,0.5);
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #screen-quiz {
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    gap: 0;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .quiz-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0 1.5rem;
+    animation: fadeDown 0.4s ease both;
+  }
+
+  .player-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .player-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--moss), var(--sage));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+  }
+
+  .player-name-chip { font-size: 0.85rem; font-weight: 500; }
+
+  .score-chip {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gold);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    width: 100%;
+    margin-bottom: 1.8rem;
+    animation: fadeDown 0.4s ease 0.05s both;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--moss), var(--sage));
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 12px rgba(116,198,157,0.5);
+  }
+
+  /* Question Card */
+  .q-card {
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    animation: fadeUp 0.4s ease 0.1s both;
+  }
+
+  .q-category {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--sage);
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 1.8rem;
+    color: var(--cream);
+  }
+
+  /* Options */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .option:hover:not(:disabled) {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateX(4px);
+  }
+
+  .option:disabled { cursor: default; }
+
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.5);
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .option.selected { border-color: var(--sage); background: rgba(116,198,157,0.1); }
+  .option.selected .opt-letter { background: var(--sage); color: var(--ink); }
+
+  .option.correct {
+    border-color: var(--sage);
+    background: rgba(116,198,157,0.15);
+    animation: correctPulse 0.4s ease;
+  }
+  .option.correct .opt-letter { background: var(--sage); color: var(--ink); }
+
+  .option.wrong {
+    border-color: var(--ember);
+    background: rgba(231,111,81,0.12);
+    animation: wrongShake 0.4s ease;
+  }
+  .option.wrong .opt-letter { background: var(--ember); color: white; }
+
+  .option.reveal-correct {
+    border-color: var(--sage);
+    background: rgba(116,198,157,0.1);
+  }
+  .option.reveal-correct .opt-letter { background: rgba(116,198,157,0.3); color: var(--sage); }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Feedback Banner */
+  .feedback-banner {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: none;
+    animation: fadeUp 0.3s ease both;
+    line-height: 1.5;
+  }
+
+  .feedback-banner.show { display: flex; align-items: flex-start; gap: 0.7rem; }
+  .feedback-banner.correct-fb { background: rgba(116,198,157,0.15); border: 1px solid rgba(116,198,157,0.3); color: var(--sage); }
+  .feedback-banner.wrong-fb { background: rgba(231,111,81,0.12); border: 1px solid rgba(231,111,81,0.3); color: #f4a587; }
+
+  .feedback-icon { font-size: 1.1rem; margin-top: 1px; }
+
+  /* Next button */
+  .q-footer {
+    width: 100%;
+    margin-top: 1.2rem;
+    display: none;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .q-footer.show { display: flex; gap: 0.8rem; }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--moss), var(--leaf));
+    color: white;
+    box-shadow: 0 4px 20px rgba(64,145,108,0.35);
+    flex: 1;
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(64,145,108,0.5);
+  }
+
+  /* ===== RESULTS SCREEN ===== */
+  #screen-results {
+    gap: 1.5rem;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+
+  .results-header {
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .trophy-display {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+    animation: bounceIn 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    display: block;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .results-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .results-tagline {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.9rem;
+    margin-top: 0.3rem;
+  }
+
+  /* Score ring */
+  .score-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .score-ring {
+    width: 160px;
+    height: 160px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 12; }
+  .score-ring-fill {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+  }
+
+  .score-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .score-denom {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.35);
+    margin-top: 0.2rem;
+  }
+
+  .score-pct {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--sage);
+  }
+
+  /* Stats row */
+  .result-stats {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .result-stat {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .result-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .result-stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+    margin-top: 0.2rem;
+  }
+
+  /* Review */
+  .review-section {
+    width: 100%;
+    animation: fadeUp 0.5s ease 0.3s both;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.9rem 1rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    margin-bottom: 0.6rem;
+    backdrop-filter: blur(10px);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .review-dot {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    margin-top: 1px;
+  }
+
+  .review-dot.c { background: rgba(116,198,157,0.2); color: var(--sage); }
+  .review-dot.w { background: rgba(231,111,81,0.2); color: var(--ember); }
+
+  .review-q { color: rgba(255,255,255,0.6); margin-bottom: 0.2rem; font-size: 0.8rem; }
+  .review-ans { font-weight: 500; }
+  .review-correct-ans { color: var(--sage); font-size: 0.8rem; margin-top: 0.2rem; }
+
+  .results-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    animation: fadeUp 0.5s ease 0.4s both;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== SCROLL ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  /* Badge rank */
+  .rank-badge {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-top: 0.5rem;
+  }
+
+  .rank-gold { background: rgba(233,196,106,0.2); color: var(--gold); border: 1px solid rgba(233,196,106,0.3); }
+  .rank-silver { background: rgba(200,200,220,0.15); color: #c8c8dc; border: 1px solid rgba(200,200,220,0.25); }
+  .rank-bronze { background: rgba(205,127,50,0.15); color: #cd9b5a; border: 1px solid rgba(205,127,50,0.25); }
+  .rank-green { background: rgba(116,198,157,0.15); color: var(--sage); border: 1px solid rgba(116,198,157,0.25); }
+  .rank-learner { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.12); }
+
+  /* Confetti particles */
+  .confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 540px) {
+    .stats-row { gap: 0.8rem; }
+    .stat { padding: 0.8rem 1rem; }
+    .q-card { padding: 1.5rem; }
+    .result-stats { flex-wrap: wrap; }
+    .result-stat { min-width: calc(50% - 0.5rem); }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<!-- LANDING SCREEN -->
+<div class="screen active" id="screen-landing">
+  <div class="logo-badge">🌿 ESG Quiz Challenge</div>
+  <h1 class="hero-title">
+    Test Your<br><span>Planet IQ</span>
+  </h1>
+  <p class="hero-sub">27 questions covering Climate Change, Sustainability, ESG Metrics and more. How deep does your knowledge run?</p>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">27</div>
+      <div class="stat-label">Questions</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Themes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Players</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" style="max-width:280px" onclick="showScreen('screen-name')">
+    Begin Challenge →
+  </button>
+</div>
+
+<!-- NAME SCREEN -->
+<div class="screen" id="screen-name">
+  <div class="card">
+    <h2 class="card-title">Who's playing? 👤</h2>
+    <p class="card-sub">Enter your name so we can track your score and celebrate your wins at the end.</p>
+    <input
+      class="name-input"
+      id="name-input"
+      type="text"
+      placeholder="Your first name..."
+      maxlength="30"
+      onkeydown="if(event.key==='Enter') startQuiz()"
+    />
+    <button class="btn btn-primary" onclick="startQuiz()">Start My Quiz →</button>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <div class="player-chip">
+      <div class="player-avatar" id="avatar-letter">A</div>
+      <span class="player-name-chip" id="player-display-name">Player</span>
+    </div>
+    <div class="score-chip">⚡ <span id="live-score">0</span> pts</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="q-counter">Question 1 of 27</span>
+      <span id="q-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-category" id="q-category">Climate Basics</div>
+    <p class="q-text" id="q-text">Loading question...</p>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-banner" id="feedback-banner">
+      <span class="feedback-icon" id="feedback-icon">✓</span>
+      <span id="feedback-text"></span>
+    </div>
+  </div>
+
+  <div class="q-footer" id="q-footer">
+    <button class="btn btn-next" id="btn-next" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div class="screen" id="screen-results">
+  <div class="results-header">
+    <span class="trophy-display" id="trophy-emoji">🌟</span>
+    <div class="results-name" id="results-name">Player</div>
+    <div class="results-tagline" id="results-tagline">Quiz Complete</div>
+    <div class="rank-badge rank-gold" id="rank-badge">ESG Champion</div>
+  </div>
+
+  <div class="score-ring-wrap">
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#40916c"/>
+            <stop offset="100%" style="stop-color:#74c69d"/>
+          </linearGradient>
+        </defs>
+        <circle class="score-ring-track" cx="80" cy="80" r="70"/>
+        <circle class="score-ring-fill" id="ring-fill" cx="80" cy="80" r="70"/>
+      </svg>
+      <div class="score-ring-center">
+        <div class="score-big" id="final-score-num">0</div>
+        <div class="score-denom">/ 27</div>
+      </div>
+    </div>
+    <div class="score-pct" id="score-pct-text">0%</div>
+  </div>
+
+  <div class="result-stats">
+    <div class="result-stat">
+      <div class="result-stat-num" style="color: var(--sage)" id="correct-count">0</div>
+      <div class="result-stat-label">✓ Correct</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-num" style="color: var(--ember)" id="wrong-count">0</div>
+      <div class="result-stat-label">✗ Incorrect</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-num" style="color: var(--gold)" id="score-points">0</div>
+      <div class="result-stat-label">⚡ Points</div>
+    </div>
+  </div>
+
+  <div class="review-section">
+    <div class="section-title">📋 Answer Review</div>
+    <div id="review-list"></div>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn btn-gold" onclick="playAgain()">🔄 Play Again</button>
+    <button class="btn btn-ghost" onclick="newPlayer()">👤 New Player</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const QUESTIONS = [
+  {
+    category: "ESG Fundamentals",
+    text: "What does IPCC stand for in the context of global warming and climate discussions?",
+    options: ["Intergovernmental Panel on Climate Change","Intergenerational Policy on Climate Change","Impact Potential of Climate Change","Intergenerational Potential of Changing Climates"],
+    answer: 0
+  },
+  {
+    category: "Sustainability Actions",
+    text: "What are some ways to cut down on plastic use?",
+    options: ["Reduce the use of single-use containers and utensils","Buy in bulk where possible","Carry your own water bottle","All of the above"],
+    answer: 3
+  },
+  {
+    category: "AI & Sustainability",
+    text: "What are some ways to reduce AI environmental harm and even use it to support sustainability?",
+    options: ["Choose smallest possible models or existing ones, where possible","Avoid overtraining","Use renewable energy sources","All of the above"],
+    answer: 3
+  },
+  {
+    category: "Climate Basics",
+    text: "What is climate change?",
+    options: ["Short-term fluctuations in temperatures","Long-term shifts in weather patterns","The varying occurrence of inclement weather events","Measurable differences in precipitation rates"],
+    answer: 1
+  },
+  {
+    category: "Climate Science",
+    text: "What are greenhouse gases (GHGs)?",
+    options: [
+      "Gases that escape from greenhouses due to leaks, causing chemical reactions with other gases.",
+      "Gases that break down the ozone layer, allowing heat to escape into space.",
+      "Gases that trap the sun's heat and prevent it from escaping the atmosphere.",
+      "Gases that occur naturally to help diffuse and filter sunlight."
+    ],
+    answer: 2
+  },
+  {
+    category: "Climate Science",
+    text: "Which description best describes global warming?",
+    options: [
+      "The collective measurement of temperatures around the world to compare different climates.",
+      "Similar to warming of ocean temperatures, it is the warming of temperate zones.",
+      "The increased heating of the planet and the primary environmental driver of climate change.",
+      "How humans measure temperatures on different planets for understanding habitable atmospheres."
+    ],
+    answer: 2
+  },
+  {
+    category: "Human Impact",
+    text: "How do humans contribute to climate change?",
+    options: [
+      "Using gasoline to drive cars and burning coal to heat homes",
+      "Generating electricity from nonrenewable energy sources to power data centers",
+      "Cutting down forests to clear land for new buildings and properties",
+      "All of the above"
+    ],
+    answer: 3
+  },
+  {
+    category: "Climate Science",
+    text: "What are F-gases?",
+    options: ["Fluorinated gases","Fossil fuel gases","Fluorocarbon gases","Fluoride gases"],
+    answer: 0
+  },
+  {
+    category: "Climate Science",
+    text: "How long do greenhouse gases stay in the atmosphere?",
+    options: ["1,000 years","10 years","120 years","Up to 50,000 years"],
+    answer: 3
+  },
+  {
+    category: "Sustainability Solutions",
+    text: "What is a way to address climate change and global warming?",
+    options: [
+      "Reduce energy use and transition away from fossil fuels to renewable energy sources",
+      "Reduce meat and dairy consumption or eat a plant-based diet",
+      "Halt deforestation by protecting and restoring forests through national climate programs",
+      "All of the above"
+    ],
+    answer: 3
+  },
+  {
+    category: "Climate Policy",
+    text: "True or false: It is no longer possible to avert the worst impacts of climate change.",
+    options: ["True","False"],
+    answer: 1
+  },
+  {
+    category: "Climate Policy",
+    text: "Why is it so important to limit the global temperature rise to 1.5 degrees Celsius?",
+    options: [
+      "To reverse global warming through temperature control",
+      "To protect the ozone layer from further degradation",
+      "To avert the worst impacts of climate change",
+      "The importance of limiting global temperature rise to 1.5°C has been overstated."
+    ],
+    answer: 2
+  },
+  {
+    category: "ESG Reporting",
+    text: "What are Scope 1 emissions?",
+    options: [
+      "Indirect emissions related to all indirect emissions up and down a company's value chain.",
+      "Avoided emissions occurring outside of a company's value chain.",
+      "Indirect emissions related to purchased electricity to run an organization's operations.",
+      "Direct emissions generated using assets a company owns or directly controls."
+    ],
+    answer: 3
+  },
+  {
+    category: "ESG Reporting",
+    text: "What does global warming potential (GWP) measure?",
+    options: [
+      "The potency and global warming impact of a particular greenhouse gas",
+      "A measurement representing how much warmer the climate would be comparing emissions of different compounds",
+      "An estimate extrapolating the potential concentration values of greenhouse gases over time",
+      "An estimate predicting how warm the climate will be in five-year increments"
+    ],
+    answer: 0
+  },
+  {
+    category: "Climate Indicators",
+    text: "Which of the following is a climate change indicator?",
+    options: ["Atmospheric carbon dioxide","Global mean sea level","Ocean heat content","All of the above"],
+    answer: 3
+  },
+  {
+    category: "ESG Reporting",
+    text: "True or false: Carbon dioxide emissions and greenhouse gas emissions mean the same thing.",
+    options: ["True","False"],
+    answer: 1
+  },
+  {
+    category: "Sustainability Solutions",
+    text: "What is decarbonization?",
+    options: [
+      "The conversion of carbon dioxide into fuel to mitigate climate change",
+      "The process of removing carbon atoms from oxygen atoms to reduce emissions",
+      "The study of the natural carbon cycle and how it impacts the planet",
+      "The reduction or elimination of carbon dioxide emissions from human activities"
+    ],
+    answer: 3
+  },
+  {
+    category: "Energy",
+    text: "Which of the following is NOT a renewable energy?",
+    options: ["Solar energy","Hydroelectricity","Nuclear power","Geothermal power"],
+    answer: 2
+  },
+  {
+    category: "Digital Sustainability",
+    text: "Why is it important for data center companies and IT leaders to improve data center environmental sustainability?",
+    options: [
+      "Data centers consume vast amounts of energy and electricity.",
+      "Data centers use massive amounts of water.",
+      "Data centers generate electronic and toxic waste.",
+      "All of the above"
+    ],
+    answer: 3
+  },
+  {
+    category: "AI & Sustainability",
+    text: "True or false: AI will solve the climate crisis.",
+    options: ["True","False"],
+    answer: 1
+  },
+  {
+    category: "Digital Sustainability",
+    text: "True or false: Cloud computing can provide some sustainability benefits over traditional computing.",
+    options: ["True","False"],
+    answer: 0
+  },
+  {
+    category: "Food & Environment",
+    text: "Which foods cause the most greenhouse gas emissions?",
+    options: ["Nuts and legumes","Red meat and dairy","Fruits and vegetables","Rice and grains"],
+    answer: 1
+  },
+  {
+    category: "Workplace Sustainability",
+    text: "How can business and IT leaders help foster sustainability in the workplace?",
+    options: [
+      "Create initiatives to help reduce office food waste",
+      "Encourage more sustainable commuting among employees",
+      "Promote digital sustainability best practices",
+      "All of the above"
+    ],
+    answer: 3
+  },
+  {
+    category: "Digital Sustainability",
+    text: "Which of the following is a way to reduce a digital carbon footprint?",
+    options: [
+      "Archive old emails, especially those with large attachments, to reduce inbox file size",
+      "Leave computers on at night to avoid auto-updates that may use more energy",
+      "Digitally declutter by removing unused apps, reducing file sizes, and deleting redundant backups",
+      "Train and run AI models to increase energy efficiency of digital operations at scale"
+    ],
+    answer: 2
+  },
+  {
+    category: "E-Waste",
+    text: "What is one way IT can promote e-waste reduction?",
+    options: [
+      "Purchase new IT equipment annually to replace legacy machines",
+      "Partner with a third-party IT asset disposition provider",
+      "Store all old and nonfunctional IT devices in a storage room for safety",
+      "Format IT hardware before sending it to an incinerator"
+    ],
+    answer: 1
+  },
+  {
+    category: "ESG Metrics",
+    text: "What are some common ESG metrics used to evaluate companies?",
+    options: [
+      "Number of patents, R&D expenditure, innovation awards, product quality, customer loyalty",
+      "Social media followers, website traffic, customer reviews, advertising spend, brand recognition",
+      "Carbon emissions, water usage, employee diversity, executive compensation, board diversity",
+      "Revenue growth, market share, customer satisfaction, employee turnover, profit margin"
+    ],
+    answer: 2
+  },
+  {
+    category: "ESG Fundamentals",
+    text: "What is the social dimension of ESG?",
+    options: [
+      "The social dimension of ESG refers to the environmental impact of a company.",
+      "The social dimension of ESG refers to the financial performance of a company.",
+      "The social dimension of ESG refers to the governance structure of a company.",
+      "The social dimension of ESG refers to the impact a company has on society."
+    ],
+    answer: 3
+  }
+];
+
+const LETTERS = ['A','B','C','D'];
+
+// ===== STATE =====
+let playerName = '';
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let playerAnswers = [];
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== START =====
+function startQuiz() {
+  const input = document.getElementById('name-input');
+  const name = input.value.trim();
+  if (!name) {
+    input.style.borderColor = 'var(--ember)';
+    input.focus();
+    setTimeout(() => input.style.borderColor = '', 1500);
+    return;
+  }
+  playerName = name;
+  currentQ = 0;
+  score = 0;
+  playerAnswers = [];
+  answered = false;
+  document.getElementById('player-display-name').textContent = playerName;
+  document.getElementById('avatar-letter').textContent = playerName[0].toUpperCase();
+  document.getElementById('live-score').textContent = '0';
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  answered = false;
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+
+  // Header
+  document.getElementById('q-counter').textContent = `Question ${currentQ + 1} of ${total}`;
+  const pct = Math.round((currentQ / total) * 100);
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Question
+  document.getElementById('q-category').textContent = q.category;
+  document.getElementById('q-text').textContent = q.text;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  // Reset feedback
+  const fb = document.getElementById('feedback-banner');
+  fb.className = 'feedback-banner';
+  document.getElementById('q-footer').className = 'q-footer';
+
+  // Animate in
+  const qCard = document.querySelector('.q-card');
+  qCard.style.animation = 'none';
+  requestAnimationFrame(() => {
+    qCard.style.animation = 'fadeUp 0.4s ease both';
+  });
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[currentQ];
+  const opts = document.querySelectorAll('.option');
+  const isCorrect = idx === q.answer;
+
+  // Style options
+  opts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === idx) {
+      opt.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+    if (!isCorrect && i === q.answer) {
+      opt.classList.add('reveal-correct');
+    }
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-banner');
+  const fbIcon = document.getElementById('feedback-icon');
+  const fbText = document.getElementById('feedback-text');
+
+  if (isCorrect) {
+    score += 10;
+    document.getElementById('live-score').textContent = score;
+    fb.className = 'feedback-banner correct-fb show';
+    fbIcon.textContent = '✓';
+    fbText.textContent = 'Correct! Well done. +10 points';
+  } else {
+    fb.className = 'feedback-banner wrong-fb show';
+    fbIcon.textContent = '✗';
+    fbText.textContent = `Not quite. The correct answer is: "${q.options[q.answer]}"`;
+  }
+
+  // Store answer
+  playerAnswers.push({ qIndex: currentQ, chosen: idx, correct: isCorrect });
+
+  // Show next/finish button
+  const footer = document.getElementById('q-footer');
+  footer.className = 'q-footer show';
+  const btnNext = document.getElementById('btn-next');
+  if (currentQ === QUESTIONS.length - 1) {
+    btnNext.textContent = 'See My Results 🎉';
+  } else {
+    btnNext.textContent = 'Next Question →';
+  }
+}
+
+// ===== NEXT =====
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ===== RESULTS =====
+function showResults() {
+  const total = QUESTIONS.length;
+  const correct = playerAnswers.filter(a => a.correct).length;
+  const wrong = total - correct;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('results-name').textContent = playerName + "'s Results";
+  document.getElementById('final-score-num').textContent = correct;
+  document.getElementById('score-pct-text').textContent = pct + '%';
+  document.getElementById('correct-count').textContent = correct;
+  document.getElementById('wrong-count').textContent = wrong;
+  document.getElementById('score-points').textContent = score;
+
+  // Rank
+  let trophy, tagline, rankClass, rankText;
+  if (pct >= 90) {
+    trophy = '🏆'; tagline = 'Outstanding mastery!'; rankClass = 'rank-gold'; rankText = 'ESG Champion';
+  } else if (pct >= 75) {
+    trophy = '🥈'; tagline = 'Impressive knowledge!'; rankClass = 'rank-silver'; rankText = 'ESG Expert';
+  } else if (pct >= 60) {
+    trophy = '🥉'; tagline = 'Solid understanding!'; rankClass = 'rank-bronze'; rankText = 'ESG Advocate';
+  } else if (pct >= 40) {
+    trophy = '🌱'; tagline = 'You\'re growing — keep it up!'; rankClass = 'rank-green'; rankText = 'ESG Learner';
+  } else {
+    trophy = '📚'; tagline = 'Every expert was once a beginner.'; rankClass = 'rank-learner'; rankText = 'ESG Novice';
+  }
+
+  document.getElementById('trophy-emoji').textContent = trophy;
+  document.getElementById('results-tagline').textContent = tagline;
+  const badge = document.getElementById('rank-badge');
+  badge.className = `rank-badge ${rankClass}`;
+  badge.textContent = rankText;
+
+  // Ring animation
+  showScreen('screen-results');
+  setTimeout(() => {
+    const circumference = 2 * Math.PI * 70; // 440
+    const offset = circumference - (pct / 100) * circumference;
+    document.getElementById('ring-fill').style.strokeDashoffset = offset;
+  }, 100);
+
+  // Review list
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  playerAnswers.forEach(a => {
+    const q = QUESTIONS[a.qIndex];
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="review-dot ${a.correct ? 'c' : 'w'}">${a.correct ? '✓' : '✗'}</div>
+      <div>
+        <div class="review-q">Q${a.qIndex + 1}: ${q.text.length > 70 ? q.text.slice(0,70) + '…' : q.text}</div>
+        <div class="review-ans" style="color:${a.correct ? 'var(--sage)' : 'var(--ember)'}">
+          Your answer: ${q.options[a.chosen]}
+        </div>
+        ${!a.correct ? `<div class="review-correct-ans">✓ Correct: ${q.options[q.answer]}</div>` : ''}
+      </div>
+    `;
+    reviewList.appendChild(div);
+  });
+
+  // Confetti for good scores
+  if (pct >= 60) spawnConfetti();
+}
+
+// ===== CONFETTI =====
+function spawnConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#74c69d','#e9c46a','#e76f51','#b7e4c7','#40916c','#fff'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${2 + Math.random() * 2}s;
+      animation-delay: ${Math.random() * 1.5}s;
+    `;
+    wrap.appendChild(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+
+// ===== RESET =====
+function playAgain() {
+  currentQ = 0;
+  score = 0;
+  playerAnswers = [];
+  answered = false;
+  document.getElementById('live-score').textContent = '0';
+  document.getElementById('ring-fill').style.strokeDashoffset = '440';
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function newPlayer() {
+  document.getElementById('name-input').value = '';
+  document.getElementById('ring-fill').style.strokeDashoffset = '440';
+  showScreen('screen-name');
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
